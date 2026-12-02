@@ -13,7 +13,7 @@ public class LED extends SubsystemBase {
 
     private AddressableLED m_led;
     private AddressableLEDBuffer m_ledBuffer;
-    private int m_count;
+    private int m_count = 0;
 
     public LED() {
         m_led = new AddressableLED(LED_PORT);
@@ -48,20 +48,47 @@ public class LED extends SubsystemBase {
 
     public Command runRainbowLeft() {
         return run(() -> {
-
-            for (int i = 0; i < NUMBER_OF_LEDS; i++) {
-                m_ledBuffer.setHSV(i, (i + m_count) * 18, 255, 255);
-            }
-            if (m_count > 10) {
-
-                for (int i = 0; i < NUMBER_OF_LEDS; i++) {
-                    m_ledBuffer.setHSV(NUMBER_OF_LEDS - (i + 1), (i + m_count) * 18, 255, 255);
-                }
+            System.out.println(m_count);
+            if (m_count >= 10) {
                 m_count++;
-                if (m_count > 20) {
+                for (int j = 0; j < NUMBER_OF_LEDS; j++) {
+                    m_ledBuffer.setHSV(NUMBER_OF_LEDS - (j + 1), (j + m_count) * 18, 255, 255);
+                }
+
+                if (m_count >= 20) {
                     m_count = 0;
                 }
+                try {
+                    Thread.sleep(1250);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            } else {
+                m_count++;
+                System.out.println(m_count);
+                for (int i = 0; i < NUMBER_OF_LEDS; i++) {
+                    m_ledBuffer.setHSV(i, (i + m_count) * 18, 255, 255);
+                }
 
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+
+            }
+
+        });
+    }
+
+    public Command runRainbowRight() {
+        return run(() -> {
+
+            for (int i = 0; i < NUMBER_OF_LEDS; i++) {
+                m_ledBuffer.setHSV(NUMBER_OF_LEDS - (i + 1), (i + m_count) * 18, 255, 255);
+            }
+            if (m_count > 10) {
+                m_count = 0;
             }
             m_count++;
             try {
@@ -73,7 +100,7 @@ public class LED extends SubsystemBase {
         });
     }
 
-    public Command runRainbowRight() {
+    public Command runRainbowBack() {
         return run(() -> {
 
             for (int i = 0; i < NUMBER_OF_LEDS; i++) {
